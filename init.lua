@@ -163,6 +163,9 @@ vim.opt.scrolloff = 10
 --  See `:help hlsearch`
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 
+-- format only selected in visual mode
+vim.keymap.set('v', '<leader>lf', vim.lsp.buf.format, { remap = false })
+
 -- Diagnostic keymaps
 vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
 
@@ -322,6 +325,18 @@ require('lazy').setup({
         { '<leader>w', group = '[W]orkspace' },
         { '<leader>t', group = '[T]oggle' },
         { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } },
+
+        -- Toggle User Interfaces
+        -- { "<leader>ue", ":Telescope emoji<cr>", desc = "Search for [e]moji" },
+        { '<leader>ug', ':G<cr>', desc = 'Open Fu[g]itive' },
+        { '<leader>uh', ':set hlsearch!<cr>', desc = 'Toggle search [h]ighlight' },
+        { '<leader>ui', ':IBLToggle<cr>', desc = 'Toggle [i]ndentation guides' },
+        { '<leader>ul', ':Lazy<cr>', desc = 'Open [L]azy' },
+        { '<leader>um', ':Mason<cr>', desc = 'Open [M]ason' },
+        { '<leader>tn', ':set number!<cr>', desc = 'Toggle line [n]umbers' },
+        { '<leader>ts', ':set spell!<cr>', desc = 'Toggle [s]pellcheck' },
+        { '<leader>tt', ':NvimTreeToggle<cr>', desc = 'Toggle [T]ree' },
+        { '<leader>tw', ':set wrap!<cr>', desc = 'Toggle [w]rap' },
       },
     },
   },
@@ -896,23 +911,71 @@ require('lazy').setup({
       --  Check out: https://github.com/echasnovski/mini.nvim
     end,
   },
+  {
+    'tpope/vim-fugitive',
+  },
+  {
+    'stevearc/oil.nvim',
+    ---@module 'oil'
+    ---@type oil.SetupOpts
+    opts = {
+      columns = {
+        'icon',
+        --'permissions',
+        --'size',
+        'mtime',
+      },
+    },
+    -- Optional dependencies
+    dependencies = { { 'echasnovski/mini.icons', opts = {} } },
+    -- dependencies = { "nvim-tree/nvim-web-devicons" }, -- use if you prefer nvim-web-devicons
+    -- Lazy loading is not recommended because it is very tricky to make it work correctly in all situations.
+    lazy = false,
+  },
   { -- Highlight, edit, and navigate code
     'nvim-treesitter/nvim-treesitter',
     build = ':TSUpdate',
-    main = 'nvim-treesitter.configs', -- Sets main module to use for opts
-    -- [[ Configure Treesitter ]] See `:help nvim-treesitter`
+    dependencies = {
+      'nvim-treesitter/nvim-treesitter-textobjects',
+    },
     opts = {
-      ensure_installed = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' },
-      -- Autoinstall languages that are not installed
+      ensure_installed = {
+        'bash',
+        'c',
+        'diff',
+        'html',
+        'lua',
+        'luadoc',
+        'markdown',
+        'markdown_inline',
+        'query',
+        'vim',
+        'vimdoc',
+        'python',
+        'sql',
+      },
       auto_install = true,
       highlight = {
         enable = true,
-        -- Some languages depend on vim's regex highlighting system (such as Ruby) for indent rules.
-        --  If you are experiencing weird indenting issues, add the language to
-        --  the list of additional_vim_regex_highlighting and disabled languages for indent.
         additional_vim_regex_highlighting = { 'ruby' },
       },
       indent = { enable = true, disable = { 'ruby' } },
+      textobjects = {
+        select = {
+          enable = true,
+          lookahead = true, -- Automatically jump forward to textobj
+          keymaps = {
+            ['af'] = '@function.outer',
+            ['if'] = '@function.inner',
+            ['ac'] = '@class.outer',
+            ['ic'] = '@class.inner',
+            ['al'] = '@loop.outer',
+            ['il'] = '@loop.inner',
+            ['ap'] = '@parameter.outer',
+            ['ip'] = '@parameter.inner',
+          },
+        },
+      },
     },
     -- There are additional nvim-treesitter modules that you can use to interact
     -- with nvim-treesitter. You should go explore a few and see what interests you:
@@ -920,6 +983,18 @@ require('lazy').setup({
     --    - Incremental selection: Included, see `:help nvim-treesitter-incremental-selection-mod`
     --    - Show your current context: https://github.com/nvim-treesitter/nvim-treesitter-context
     --    - Treesitter + textobjects: https://github.com/nvim-treesitter/nvim-treesitter-textobjects
+  },
+  {
+    'nvim-treesitter/nvim-treesitter-context',
+    opts = {
+      enable = true,
+      multiwindow = true,
+      max_lines = 0,
+      min_window_height = 0,
+      line_numbers = true,
+      trim_scope = 'outer',
+      separator = '─',
+    },
   },
 
   -- The following comments only work if you have downloaded the kickstart repo, not just copy pasted the
@@ -937,6 +1012,50 @@ require('lazy').setup({
   -- require 'kickstart.plugins.autopairs',
   -- require 'kickstart.plugins.neo-tree',
   -- require 'kickstart.plugins.gitsigns', -- adds gitsigns recommend keymaps
+
+  -- NOTE: My Plugs Start HERE
+
+  { -- Auto Pairs
+    'windwp/nvim-autopairs',
+    event = 'InsertEnter',
+    config = true,
+    -- use opts = {} for passing setup options
+    -- this is equivalent to setup({}) function
+  },
+
+  { -- Precognition
+    'tris203/precognition.nvim',
+    --event = "VeryLazy",
+    opts = {
+      startVisible = true,
+      showBlankVirtLine = false,
+      highlightColor = { link = 'Comment' },
+      hints = {
+        Caret = { text = '^', prio = 2 },
+        Dollar = { text = '$', prio = 1 },
+        MatchingPair = { text = '%', prio = 5 },
+        Zero = { text = '0', prio = 1 },
+        w = { text = 'w', prio = 10 },
+        b = { text = 'b', prio = 9 },
+        e = { text = 'e', prio = 8 },
+        W = { text = 'W', prio = 7 },
+        B = { text = 'B', prio = 6 },
+        E = { text = 'E', prio = 5 },
+      },
+      gutterHints = {
+        G = { text = 'G', prio = 10 },
+        gg = { text = 'gg', prio = 9 },
+        PrevParagraph = { text = '{', prio = 8 },
+        NextParagraph = { text = '}', prio = 8 },
+      },
+      disabled_fts = {
+        'startify',
+      },
+    },
+    vim.keymap.set('n', '<leader>tp', '<Cmd>Precognition toggle <CR>', { desc = '[T]oggle [P]recogniton' }),
+  },
+
+  'tpope/vim-fugitive',
 
   -- NOTE: The import below can automatically add your own plugins, configuration, etc from `lua/custom/plugins/*.lua`
   --    This is the easiest way to modularize your config.
