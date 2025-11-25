@@ -1,6 +1,5 @@
 -- autopairs
--- https://github.com/windwp/nvim-autopairs
-
+-- https://github.com/windwp/nvim-autopairs:w
 return {
   'windwp/nvim-autopairs',
   event = 'InsertEnter',
